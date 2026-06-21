@@ -8,7 +8,7 @@ from pathlib import Path
 import aiosqlite
 import pytest
 
-from daeyeon_bot.app.config import (
+from wonkyo_bot.app.config import (
     Config,
     HandlerEntry,
     LoggingSection,
@@ -16,8 +16,8 @@ from daeyeon_bot.app.config import (
     RuntimeSection,
     SecretsSection,
 )
-from daeyeon_bot.app.prune import prune
-from daeyeon_bot.infra import storage
+from wonkyo_bot.app.prune import prune
+from wonkyo_bot.infra import storage
 
 
 @pytest.fixture

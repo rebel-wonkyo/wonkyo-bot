@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from daeyeon_bot.handlers.ci_triage_parsing import error_anchored_windows, strip_ansi
+from wonkyo_bot.handlers.ci_triage_parsing import error_anchored_windows, strip_ansi
 
 
 def test_strip_ansi_removes_color_codes() -> None:

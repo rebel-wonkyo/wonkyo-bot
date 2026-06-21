@@ -1,4 +1,4 @@
-# daeyeon-bot — task runner.
+# wonkyo-bot — task runner.
 # `just <recipe>` to run. `just` (no args) prints the list.
 
 set shell := ["bash", "-cu"]
@@ -39,24 +39,24 @@ test-integration:
 # ─── Run / inspect ─────────────────────────────────────────────────────────────
 
 run:
-    uv run daeyeon-bot run
+    uv run wonkyo-bot run
 
 doctor:
-    uv run daeyeon-bot ops doctor
+    uv run wonkyo-bot ops doctor
 
 status:
-    uv run daeyeon-bot inspect status
+    uv run wonkyo-bot inspect status
 
 # ─── Maintenance ───────────────────────────────────────────────────────────────
 
 prune:
-    uv run daeyeon-bot ops prune
+    uv run wonkyo-bot ops prune
 
 backup:
-    uv run daeyeon-bot ops backup
+    uv run wonkyo-bot ops backup
 
 migrate:
-    uv run daeyeon-bot ops migrate
+    uv run wonkyo-bot ops migrate
 
 # ─── Deployment ────────────────────────────────────────────────────────────────
 

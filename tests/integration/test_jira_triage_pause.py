@@ -19,20 +19,20 @@ from pathlib import Path
 
 import pytest
 
-from daeyeon_bot.app import pause as pause_mod
-from daeyeon_bot.app.config import load
-from daeyeon_bot.app.container import ContainerOverrides
-from daeyeon_bot.app.lifecycle import BootOptions, boot
-from daeyeon_bot.core.events import make_event
-from daeyeon_bot.infra import outbox, storage
-from daeyeon_bot.infra.claude import FakeClaudeSession, FakeFactory
-from daeyeon_bot.infra.jira_client import FieldDiscovery, JiraIdentity
-from daeyeon_bot.infra.persona_loader import PersonaLoader
-from daeyeon_bot.infra.ssw_bundle import SswBundleClient
 from tests.fakes.jira_client import FakeJiraClient
 from tests.fakes.loki import FakeLokiClient
 from tests.fakes.ssh_logs import FakeSshLogClient
 from tests.fakes.ssw_bundle_fixture import build_fixture
+from wonkyo_bot.app import pause as pause_mod
+from wonkyo_bot.app.config import load
+from wonkyo_bot.app.container import ContainerOverrides
+from wonkyo_bot.app.lifecycle import BootOptions, boot
+from wonkyo_bot.core.events import make_event
+from wonkyo_bot.infra import outbox, storage
+from wonkyo_bot.infra.claude import FakeClaudeSession, FakeFactory
+from wonkyo_bot.infra.jira_client import FieldDiscovery, JiraIdentity
+from wonkyo_bot.infra.persona_loader import PersonaLoader
+from wonkyo_bot.infra.ssw_bundle import SswBundleClient
 
 pytestmark = pytest.mark.integration
 
@@ -82,7 +82,7 @@ enabled = false
 [handlers.jira_triage]
 enabled = true
 allowed_projects = ["SSWCI"]
-persona_skill = "daeyeon-bot-jira-triage"
+persona_skill = "wonkyo-bot-jira-triage"
 min_persona_chars = 200
 timeout_seconds = 60
 ssw_bundle_path = {str(tmp_path / "var" / "ssw-bundle")!r}
@@ -152,8 +152,8 @@ allow_external_ssw_bundle = true
         persona_loader=persona_loader,
         jira_identity=JiraIdentity(
             account_id="557058:fake",
-            email_address="daeyeon.lee@rebellions.ai",
-            display_name="daeyeon",
+            email_address="wonkyo.oh@rebellions.ai",
+            display_name="wonkyo",
         ),
         field_discovery=FieldDiscovery(
             branch_field_id="customfield_10042",

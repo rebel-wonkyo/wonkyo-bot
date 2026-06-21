@@ -10,20 +10,20 @@ from typing import Any
 
 import aiosqlite
 
-from daeyeon_bot.app.config import CiTriageHandlerEntry
-from daeyeon_bot.core.ci_triage.types import WikiMatch
-from daeyeon_bot.core.errors import RunLogUnavailableError
-from daeyeon_bot.core.events import Event, make_event
-from daeyeon_bot.core.results import Ack
-from daeyeon_bot.handlers.ci_triage import MANIFEST, CiTriageHandler
-from daeyeon_bot.infra.ci_triage_audit import find_latest_for_message, insert_audit
-from daeyeon_bot.infra.claude import FakeClaudeSession, FakeFactory
-from daeyeon_bot.infra.gh_cli import FailedJob
-from daeyeon_bot.infra.oncall_wiki import WikiRefresh
-from daeyeon_bot.infra.persona_loader import PersonaLoader
-from daeyeon_bot.infra.slack import PostResult
-from daeyeon_bot.infra.storage import apply_migrations, open_db
 from tests.fakes.loki import FakeLokiClient
+from wonkyo_bot.app.config import CiTriageHandlerEntry
+from wonkyo_bot.core.ci_triage.types import WikiMatch
+from wonkyo_bot.core.errors import RunLogUnavailableError
+from wonkyo_bot.core.events import Event, make_event
+from wonkyo_bot.core.results import Ack
+from wonkyo_bot.handlers.ci_triage import MANIFEST, CiTriageHandler
+from wonkyo_bot.infra.ci_triage_audit import find_latest_for_message, insert_audit
+from wonkyo_bot.infra.claude import FakeClaudeSession, FakeFactory
+from wonkyo_bot.infra.gh_cli import FailedJob
+from wonkyo_bot.infra.oncall_wiki import WikiRefresh
+from wonkyo_bot.infra.persona_loader import PersonaLoader
+from wonkyo_bot.infra.slack import PostResult
+from wonkyo_bot.infra.storage import apply_migrations, open_db
 
 _NOW = datetime(2026, 6, 19, 7, 0, 0, tzinfo=UTC)
 

@@ -49,7 +49,7 @@ config.local.toml
 *.db-shm
 
 # State directory in the source tree (we should never write to it; this is defense in depth)
-.daeyeon-bot/
+.wonkyo-bot/
 
 # Logs
 *.log

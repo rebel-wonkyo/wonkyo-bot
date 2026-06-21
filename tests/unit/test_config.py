@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from daeyeon_bot.app.config import (
+from wonkyo_bot.app.config import (
     Config,
     GhReviewRequestedTriggerEntry,
     GitHubConfig,
@@ -29,7 +29,7 @@ def test_example_toml_parses(tmp_path: Path) -> None:
     dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
 
     cfg = load(str(dst))
-    assert cfg.runtime.state_dir.endswith("daeyeon-bot")
+    assert cfg.runtime.state_dir.endswith("wonkyo-bot")
     assert cfg.logging.format in {"json", "console"}
     # routing / triggers / handlers go into `raw` for now (Phase 1 promotes them to typed).
     assert "routing" in cfg.raw or "triggers" in cfg.raw
@@ -119,7 +119,7 @@ def test_pr_review_skills_root_default_and_override(tmp_path: Path) -> None:
 
 
 def test_pr_review_persona_skill_env_override(monkeypatch: pytest.MonkeyPatch) -> None:
-    """DAEYEON_BOT__GITHUB__USERNAME=alice reaches the github config (env_nested smoke).
+    """WONKYO_BOT__GITHUB__USERNAME=alice reaches the github config (env_nested smoke).
 
     NOTE: pydantic-settings does not natively materialize nested *dict* entries
     (e.g. handlers["pr_review"]) from env vars; nested-env support is verified
@@ -127,7 +127,7 @@ def test_pr_review_persona_skill_env_override(monkeypatch: pytest.MonkeyPatch) -
     Operators wanting to override `handlers.pr_review.persona_skill` should
     edit the TOML file or use `lifecycle reload-config`.
     """
-    monkeypatch.setenv("DAEYEON_BOT__GITHUB__USERNAME", "alice")
+    monkeypatch.setenv("WONKYO_BOT__GITHUB__USERNAME", "alice")
     cfg = Config()
     assert cfg.github.username == "alice"
 
@@ -200,8 +200,8 @@ def test_jira_triage_handler_entry_defaults() -> None:
 
 
 def test_jira_triage_handler_env_override(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Env override path: DAEYEON_BOT__... percolates into typed entry."""
-    monkeypatch.setenv("DAEYEON_BOT__JIRA__BASE_URL", "https://example.atlassian.net/")
+    """Env override path: WONKYO_BOT__... percolates into typed entry."""
+    monkeypatch.setenv("WONKYO_BOT__JIRA__BASE_URL", "https://example.atlassian.net/")
     cfg = Config()
     assert cfg.jira.base_url == "https://example.atlassian.net/"
 
@@ -224,4 +224,4 @@ def test_example_toml_parses_jira_sections(tmp_path: Path) -> None:
     assert trigger.enabled is False  # default off, runtime opt-in
     handler = cfg.jira_triage_handler_entry()
     assert handler.enabled is False
-    assert handler.persona_skill == "daeyeon-bot-jira-triage"
+    assert handler.persona_skill == "wonkyo-bot-jira-triage"

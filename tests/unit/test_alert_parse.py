@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from daeyeon_bot.infra.alert_parse import (
+from wonkyo_bot.infra.alert_parse import (
     extract_run_ref,
     is_ci_failure_candidate,
     merge_message_text,

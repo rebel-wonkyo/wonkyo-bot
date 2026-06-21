@@ -15,8 +15,8 @@ from pathlib import Path
 import aiosqlite
 import pytest
 
-from daeyeon_bot.app import ratelimit
-from daeyeon_bot.infra import storage
+from wonkyo_bot.app import ratelimit
+from wonkyo_bot.infra import storage
 
 
 async def _open(tmp_path: Path) -> aiosqlite.Connection:
@@ -206,4 +206,4 @@ async def test_concurrent_take_respects_capacity(tmp_path: Path) -> None:
 
 @pytest.fixture(autouse=True)
 def _no_env(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
-    monkeypatch.delenv("DAEYEON_BOT_CONFIG", raising=False)
+    monkeypatch.delenv("WONKYO_BOT_CONFIG", raising=False)

@@ -22,10 +22,10 @@ import aiosqlite
 import pytest
 from typer.testing import CliRunner
 
-from daeyeon_bot.cli.inspect import app as inspect_app
-from daeyeon_bot.core.events import make_event
-from daeyeon_bot.core.results import Ack
-from daeyeon_bot.infra import outbox, pr_review_audit, storage
+from wonkyo_bot.cli.inspect import app as inspect_app
+from wonkyo_bot.core.events import make_event
+from wonkyo_bot.core.results import Ack
+from wonkyo_bot.infra import outbox, pr_review_audit, storage
 
 
 def _write_config(tmp_path: Path) -> Path:
@@ -342,4 +342,4 @@ def test_inspect_handlers_ls_no_handlers_configured(tmp_path: Path) -> None:
 
 @pytest.fixture(autouse=True)
 def _clear_env(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
-    monkeypatch.delenv("DAEYEON_BOT_CONFIG", raising=False)
+    monkeypatch.delenv("WONKYO_BOT_CONFIG", raising=False)

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import aiosqlite
 
-from daeyeon_bot.infra.storage import apply_migrations, open_db
+from wonkyo_bot.infra.storage import apply_migrations, open_db
 
 
 async def _open(tmp_path: Path) -> aiosqlite.Connection:
