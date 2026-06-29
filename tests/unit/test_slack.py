@@ -8,8 +8,8 @@ from urllib.parse import parse_qs
 import httpx
 import pytest
 
-from daeyeon_bot.core.errors import AuthError, ConfigError, RateLimitError
-from daeyeon_bot.infra.slack import SlackClient
+from wonkyo_bot.core.errors import AuthError, ConfigError, RateLimitError
+from wonkyo_bot.infra.slack import SlackClient
 
 
 def _client(handler: Any, *, allowed: frozenset[str] = frozenset({"C1", "C_DRY"})) -> SlackClient:

@@ -16,10 +16,10 @@ import aiosqlite
 import pytest
 from typer.testing import CliRunner
 
-from daeyeon_bot.cli.ops import app as ops_app
-from daeyeon_bot.core.events import make_event
-from daeyeon_bot.core.results import DeadLetter
-from daeyeon_bot.infra import outbox, storage
+from wonkyo_bot.cli.ops import app as ops_app
+from wonkyo_bot.core.events import make_event
+from wonkyo_bot.core.results import DeadLetter
+from wonkyo_bot.infra import outbox, storage
 
 
 def _write_config(tmp_path: Path) -> Path:
@@ -216,5 +216,5 @@ def test_ops_backup_writes_snapshot_under_state_dir(tmp_path: Path) -> None:
 
 @pytest.fixture(autouse=True)
 def _clear_env(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
-    """Make sure stray DAEYEON_BOT_CONFIG from the dev shell can't leak in."""
-    monkeypatch.delenv("DAEYEON_BOT_CONFIG", raising=False)
+    """Make sure stray WONKYO_BOT_CONFIG from the dev shell can't leak in."""
+    monkeypatch.delenv("WONKYO_BOT_CONFIG", raising=False)

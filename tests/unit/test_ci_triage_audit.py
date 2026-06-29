@@ -7,13 +7,13 @@ from pathlib import Path
 
 import aiosqlite
 
-from daeyeon_bot.infra.ci_triage_audit import (
+from wonkyo_bot.infra.ci_triage_audit import (
     find_posted_for_message,
     find_posted_for_run,
     insert_audit,
     list_recent,
 )
-from daeyeon_bot.infra.storage import apply_migrations, open_db
+from wonkyo_bot.infra.storage import apply_migrations, open_db
 
 _NOW = datetime(2026, 6, 19, 7, 15, 2, tzinfo=UTC)
 

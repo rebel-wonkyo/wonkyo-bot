@@ -7,11 +7,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from daeyeon_bot.infra import storage
-from daeyeon_bot.infra.slack import HistoryPage
-from daeyeon_bot.infra.slack_ci_alert_state import get_cursor
-from daeyeon_bot.infra.storage import apply_migrations, open_db
-from daeyeon_bot.triggers.slack_ci_alert import SlackCiAlertTrigger
+from wonkyo_bot.infra import storage
+from wonkyo_bot.infra.slack import HistoryPage
+from wonkyo_bot.infra.slack_ci_alert_state import get_cursor
+from wonkyo_bot.infra.storage import apply_migrations, open_db
+from wonkyo_bot.triggers.slack_ci_alert import SlackCiAlertTrigger
 
 _CH = "C1"
 _BOT = "U069J27G2G6"  # known alert bot

@@ -6,14 +6,14 @@ from pathlib import Path
 
 import aiosqlite
 
-from daeyeon_bot.infra.slack_ci_alert_state import (
+from wonkyo_bot.infra.slack_ci_alert_state import (
     advance_cursor,
     get_cursor,
     list_cursors,
     seed_cursor,
     touch,
 )
-from daeyeon_bot.infra.storage import apply_migrations, open_db
+from wonkyo_bot.infra.storage import apply_migrations, open_db
 
 
 async def _open(tmp_path: Path) -> aiosqlite.Connection:

@@ -10,8 +10,8 @@ from collections.abc import Callable
 
 import pytest
 
-from daeyeon_bot.core.errors import AuthError, RunLogUnavailableError, TransientError
-from daeyeon_bot.infra.gh_cli import (
+from wonkyo_bot.core.errors import AuthError, RunLogUnavailableError, TransientError
+from wonkyo_bot.infra.gh_cli import (
     FailedJob,
     GhCli,
     _GhResult,  # pyright: ignore[reportPrivateUsage]

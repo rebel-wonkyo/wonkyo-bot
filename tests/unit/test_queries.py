@@ -8,9 +8,9 @@ from pathlib import Path
 import aiosqlite
 import pytest
 
-from daeyeon_bot.core.events import make_event
-from daeyeon_bot.core.results import Ack
-from daeyeon_bot.infra import outbox, queries, storage
+from wonkyo_bot.core.events import make_event
+from wonkyo_bot.core.results import Ack
+from wonkyo_bot.infra import outbox, queries, storage
 
 
 @pytest.fixture

@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from daeyeon_bot.core.errors import ConfigError
-from daeyeon_bot.infra.oncall_wiki import (
+from wonkyo_bot.core.errors import ConfigError
+from wonkyo_bot.infra.oncall_wiki import (
     INCIDENTS_DIR,
     RECOVERY_PLAYBOOK_PATH,
     OncallWiki,

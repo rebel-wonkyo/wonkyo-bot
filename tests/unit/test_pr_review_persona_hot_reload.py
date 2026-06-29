@@ -12,8 +12,8 @@ import os
 import time
 from pathlib import Path
 
-from daeyeon_bot.infra.pr_review_persona import PersonaLoader
 from tests.fakes.pr_persona import materialize_persona
+from wonkyo_bot.infra.pr_review_persona import PersonaLoader
 
 _BODY_A = (
     "You are reviewing pull requests as a kind reviewer who always praises "

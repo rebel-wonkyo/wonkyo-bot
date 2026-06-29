@@ -26,16 +26,16 @@ from pathlib import Path
 
 import pytest
 
-from daeyeon_bot.app import pause as pause_mod
-from daeyeon_bot.app.config import load
-from daeyeon_bot.app.container import ContainerOverrides
-from daeyeon_bot.app.lifecycle import BootOptions, boot
-from daeyeon_bot.core.events import make_event
-from daeyeon_bot.infra import outbox, storage
-from daeyeon_bot.infra.claude import FakeClaudeSession, FakeFactory
-from daeyeon_bot.infra.pr_review_persona import PersonaLoader
 from tests.fakes.gh_cli import FakeGh
 from tests.fakes.pr_persona import materialize_persona
+from wonkyo_bot.app import pause as pause_mod
+from wonkyo_bot.app.config import load
+from wonkyo_bot.app.container import ContainerOverrides
+from wonkyo_bot.app.lifecycle import BootOptions, boot
+from wonkyo_bot.core.events import make_event
+from wonkyo_bot.infra import outbox, storage
+from wonkyo_bot.infra.claude import FakeClaudeSession, FakeFactory
+from wonkyo_bot.infra.pr_review_persona import PersonaLoader
 
 pytestmark = pytest.mark.integration
 
@@ -97,7 +97,7 @@ level = "WARNING"
 format = "console"
 
 [github]
-username = "daeyeon-lee"
+username = "wonkyo-lee"
 
 [handlers.echo]
 enabled = false
@@ -124,13 +124,13 @@ async def test_pause_blocks_review_then_resume_drains(
     repo = "octo/cat"
     pr_number = 7
 
-    fake_gh = FakeGh(user_login="daeyeon-lee")
+    fake_gh = FakeGh(user_login="wonkyo-lee")
     fake_gh.add_pr(
         repo,
         pr_number,
         head_sha=head_sha,
         author="alice",
-        requested=("daeyeon-lee",),
+        requested=("wonkyo-lee",),
         files=[{"filename": "lib/foo.py", "patch": _PATCH_HUNK, "changes": 4}],
     )
     fake_session = FakeClaudeSession(default=_claude_response(head_sha))
@@ -141,7 +141,7 @@ async def test_pause_blocks_review_then_resume_drains(
         claude_session_factory=factory,
         gh=fake_gh,
         persona_loader=persona_loader,
-        github_username="daeyeon-lee",
+        github_username="wonkyo-lee",
     )
 
     cfg = load(str(config_file))

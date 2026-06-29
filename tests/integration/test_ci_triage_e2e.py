@@ -21,16 +21,16 @@ from typing import Any
 import aiosqlite
 import pytest
 
-from daeyeon_bot.app import container as container_mod
-from daeyeon_bot.app.config import Config
-from daeyeon_bot.app.container import ContainerOverrides
-from daeyeon_bot.core.events import Event, make_event
-from daeyeon_bot.core.results import Ack
-from daeyeon_bot.infra.ci_triage_audit import find_latest_for_message
-from daeyeon_bot.infra.claude import FakeClaudeSession, FakeFactory
-from daeyeon_bot.infra.oncall_wiki import INCIDENTS_DIR, RECOVERY_PLAYBOOK_PATH, OncallWiki
-from daeyeon_bot.infra.slack import PostResult
-from daeyeon_bot.infra.storage import apply_migrations, open_db
+from wonkyo_bot.app import container as container_mod
+from wonkyo_bot.app.config import Config
+from wonkyo_bot.app.container import ContainerOverrides
+from wonkyo_bot.core.events import Event, make_event
+from wonkyo_bot.core.results import Ack
+from wonkyo_bot.infra.ci_triage_audit import find_latest_for_message
+from wonkyo_bot.infra.claude import FakeClaudeSession, FakeFactory
+from wonkyo_bot.infra.oncall_wiki import INCIDENTS_DIR, RECOVERY_PLAYBOOK_PATH, OncallWiki
+from wonkyo_bot.infra.slack import PostResult
+from wonkyo_bot.infra.storage import apply_migrations, open_db
 
 pytestmark = pytest.mark.integration
 
@@ -149,7 +149,7 @@ def _config(tmp_path: Path) -> Config:
                 "ci_triage": {
                     "enabled": True,
                     "dry_run_channel": "C_DRY",
-                    "persona_skill": "daeyeon-bot-ci-triage",
+                    "persona_skill": "wonkyo-bot-ci-triage",
                 }
             },
             "routing": {"ci.triage.manual": ["ci_triage"]},
@@ -221,7 +221,7 @@ async def test_ci_triage_manual_fire_e2e(tmp_path: Path) -> None:
         assert audit is not None
         assert audit.status == "posted"
         assert audit.attribution == "infra_env"
-        assert audit.persona_skill == "daeyeon-bot-ci-triage"
+        assert audit.persona_skill == "wonkyo-bot-ci-triage"
         # The wiki match (from the real cloned fixture) made it into the audit.
         assert any("qemu-golden-base" in p for p in audit.wiki_matches)
     finally:

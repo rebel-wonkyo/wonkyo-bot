@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError as PydanticValidationError
 
-from daeyeon_bot.handlers.ci_triage_schemas import (
+from wonkyo_bot.handlers.ci_triage_schemas import (
     Evidence,
     TriageOutput,
     WikiRef,

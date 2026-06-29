@@ -6,31 +6,31 @@ from datetime import timedelta
 
 
 def test_package_imports() -> None:
-    """`daeyeon_bot` and its main subpackages import without side effects."""
-    import daeyeon_bot
-    import daeyeon_bot.app
-    import daeyeon_bot.cli
-    import daeyeon_bot.core
-    import daeyeon_bot.handlers
-    import daeyeon_bot.infra
-    import daeyeon_bot.triggers
+    """`wonkyo_bot` and its main subpackages import without side effects."""
+    import wonkyo_bot
+    import wonkyo_bot.app
+    import wonkyo_bot.cli
+    import wonkyo_bot.core
+    import wonkyo_bot.handlers
+    import wonkyo_bot.infra
+    import wonkyo_bot.triggers
 
-    assert isinstance(daeyeon_bot.__version__, str)
+    assert isinstance(wonkyo_bot.__version__, str)
     # Reference packages so import-only side effects are exercised.
     for pkg in (
-        daeyeon_bot.app,
-        daeyeon_bot.cli,
-        daeyeon_bot.core,
-        daeyeon_bot.handlers,
-        daeyeon_bot.infra,
-        daeyeon_bot.triggers,
+        wonkyo_bot.app,
+        wonkyo_bot.cli,
+        wonkyo_bot.core,
+        wonkyo_bot.handlers,
+        wonkyo_bot.infra,
+        wonkyo_bot.triggers,
     ):
-        assert pkg.__name__.startswith("daeyeon_bot.")
+        assert pkg.__name__.startswith("wonkyo_bot.")
 
 
 def test_results_are_distinct_types() -> None:
     """Ack/Retry/DeadLetter are nominal types so pattern matching can switch on them."""
-    from daeyeon_bot.core.results import Ack, DeadLetter, Retry
+    from wonkyo_bot.core.results import Ack, DeadLetter, Retry
 
     assert Ack() == Ack()
     assert Retry(after_s=1.0) != Retry(after_s=2.0)
@@ -41,7 +41,7 @@ def test_handler_manifest_freezes() -> None:
     """Manifests are frozen dataclasses — accidental mutation is a TypeError."""
     import dataclasses
 
-    from daeyeon_bot.core.manifest import HandlerManifest
+    from wonkyo_bot.core.manifest import HandlerManifest
 
     m = HandlerManifest(
         name="echo",
@@ -62,7 +62,7 @@ def test_handler_manifest_freezes() -> None:
 
 def test_echo_handler_manifest_visible() -> None:
     """The echo handler exposes its MANIFEST as the wiring layer expects."""
-    from daeyeon_bot.handlers import echo
+    from wonkyo_bot.handlers import echo
 
     assert echo.MANIFEST.name == "echo"
     assert "manual.message" in echo.MANIFEST.accepts
