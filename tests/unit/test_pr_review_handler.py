@@ -36,6 +36,7 @@ from wonkyo_bot.core.events import Event, make_event
 from wonkyo_bot.core.results import Ack
 from wonkyo_bot.core.time import Clock, SystemClock
 from wonkyo_bot.handlers.pr_review import MANIFEST, PrReviewHandler
+from wonkyo_bot.handlers.pr_review_notify import ApprovalNotifier
 from wonkyo_bot.infra.claude import FakeClaudeSession, FakeFactory
 from wonkyo_bot.infra.pr_review_audit import find_latest
 from wonkyo_bot.infra.pr_review_persona import PersonaLoader
@@ -97,6 +98,7 @@ async def _build_handler(
     persona_body: str = _PERSONA_BODY,
     factory: FakeFactory | None = None,
     config_overrides: PrReviewHandlerEntry | None = None,
+    approval_notifier: ApprovalNotifier | None = None,
 ) -> tuple[PrReviewHandler, aiosqlite.Connection, FakeClaudeSession]:
     skills_root = tmp_path / "skills"
     materialize_persona(skills_root, "pr-review", body=persona_body)
@@ -116,6 +118,7 @@ async def _build_handler(
         config=cfg,
         github_username=fake_gh.user_login,
         db=conn,
+        approval_notifier=approval_notifier,
     )
     return handler, conn, fake_session if factory is None else factory.session
 
@@ -267,7 +270,7 @@ async def test_system_prompt_carries_persona_and_json_schema(tmp_path: Path) -> 
         assert "<= 1500 chars" in system
         assert "2500 chars" in system
         assert "Korean" in system
-        assert "— wonkyo-bot 🐥" in system
+        assert "— wonkyo-bot 🏂" in system
         assert "InlineComment" in system
         assert "MUST NOT contain the sign-off marker" in system
     finally:
@@ -318,7 +321,7 @@ async def test_review_self_downgrades_approve_to_comment(tmp_path: Path) -> None
                     "summary": (
                         "**Verdict**: APPROVE — 모든 finding 0개.\n\n"
                         "**개요**\n변경사항은 작고 컨벤션을 따라간다.\n\n"
-                        "— wonkyo-bot 🐥"
+                        "— wonkyo-bot 🏂"
                     ),
                     "comments": [],
                 }
@@ -986,7 +989,7 @@ async def test_verdict_approve_emits_gh_approve_event(tmp_path: Path) -> None:
                     "summary": (
                         "**Verdict**: APPROVE — 모든 finding 0개.\n\n"
                         "**개요**\n변경사항은 작고 컨벤션을 따라간다.\n\n"
-                        "— wonkyo-bot 🐥"
+                        "— wonkyo-bot 🏂"
                     ),
                     "comments": [],
                 }
@@ -1007,6 +1010,66 @@ async def test_verdict_approve_emits_gh_approve_event(tmp_path: Path) -> None:
         await conn.close()
 
 
+@dataclass(slots=True)
+class _RecordingNotifier:
+    """Test `ApprovalNotifier` that records each approval ping."""
+
+    calls: list[dict[str, object]]
+
+    async def notify_ready_for_approval(self, *, repo: str, pr_number: int, head_sha: str) -> None:
+        self.calls.append({"repo": repo, "pr_number": pr_number, "head_sha": head_sha})
+
+
+@pytest.mark.asyncio
+async def test_approval_via_slack_posts_comment_and_notifies(tmp_path: Path) -> None:
+    """With `approval_via_slack`, an APPROVE verdict posts a COMMENT (not a
+    GitHub APPROVE) and pings the operator in Slack instead of self-approving."""
+    fake_gh = FakeGh()
+    fake_gh.add_pr("o/r", 7, head_sha="deadbeef", author="alice", files=_FILES_ONE_FILE)
+    factory = FakeFactory(
+        session=FakeClaudeSession(
+            default=json.dumps(
+                {
+                    "verdict": "APPROVE",
+                    "summary": (
+                        "**Verdict**: APPROVE — 모든 finding 0개.\n\n"
+                        "**개요**\n작고 깔끔한 변경.\n\n"
+                        "— wonkyo-bot 🏂"
+                    ),
+                    "comments": [],
+                }
+            )
+        )
+    )
+    notifier = _RecordingNotifier(calls=[])
+    handler, conn, _ = await _build_handler(
+        tmp_path,
+        fake_gh=fake_gh,
+        factory=factory,
+        config_overrides=PrReviewHandlerEntry(
+            persona_skill="pr-review",
+            min_persona_chars=50,
+            size_budget=SizeBudget(max_lines=1000, max_files=50),
+            approval_via_slack=True,
+            slack_approval_channel="C0EXAMPLE1",
+        ),
+        approval_notifier=notifier,
+    )
+    try:
+        event = _manual_event()
+        await _seed_event_row(conn, event)
+        result = await handler.handle(event, _ctx(factory))
+        assert isinstance(result, Ack)
+
+        posted = fake_gh.posted_reviews()
+        assert len(posted) == 1
+        assert posted[0]["event"] == "COMMENT"
+
+        assert notifier.calls == [{"repo": "o/r", "pr_number": 7, "head_sha": "deadbeef"}]
+    finally:
+        await conn.close()
+
+
 @pytest.mark.asyncio
 async def test_verdict_pass_emits_gh_comment_event(tmp_path: Path) -> None:
     """`verdict=PASS` with MINOR-only comments posts a GitHub COMMENT review."""
@@ -1020,7 +1083,7 @@ async def test_verdict_pass_emits_gh_comment_event(tmp_path: Path) -> None:
                     "summary": (
                         "**Verdict**: PASS — MINOR 1개. 별도 PR 가능.\n\n"
                         "**개요**\n사소한 nit이 하나 있으나 머지 가능.\n\n"
-                        "— wonkyo-bot 🐥"
+                        "— wonkyo-bot 🏂"
                     ),
                     "comments": [
                         {
@@ -1062,7 +1125,7 @@ async def test_approve_embeds_lgtm_gif_above_signoff(tmp_path: Path) -> None:
                     "summary": (
                         "**Verdict**: APPROVE — 모든 finding 0개.\n\n"
                         "**개요**\n변경사항은 작고 컨벤션을 따라간다.\n\n"
-                        "— wonkyo-bot 🐥"
+                        "— wonkyo-bot 🏂"
                     ),
                     "comments": [],
                 }
@@ -1083,7 +1146,7 @@ async def test_approve_embeds_lgtm_gif_above_signoff(tmp_path: Path) -> None:
         assert "https://media.giphy.com/media/" in body
         # Sign-off invariant: GIF goes above it, sign-off remains the last line.
         last_non_empty = next(line for line in reversed(body.split("\n")) if line.strip())
-        assert last_non_empty == "— wonkyo-bot 🐥"
+        assert last_non_empty == "— wonkyo-bot 🏂"
     finally:
         await conn.close()
 

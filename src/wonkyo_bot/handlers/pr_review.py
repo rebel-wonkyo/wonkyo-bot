@@ -41,7 +41,9 @@ from pydantic import ValidationError as PydanticValidationError
 
 from wonkyo_bot.app.config import PrReviewHandlerEntry
 from wonkyo_bot.core.errors import (
+    AuthError,
     PermanentError,
+    TransientError,
     ValidationError,
 )
 from wonkyo_bot.core.events import Event
@@ -55,6 +57,7 @@ from wonkyo_bot.handlers.pr_review_diff import (
     parse_hunk_ranges,
 )
 from wonkyo_bot.handlers.pr_review_lgtm import pick_lgtm_gif
+from wonkyo_bot.handlers.pr_review_notify import ApprovalNotifier
 from wonkyo_bot.handlers.pr_review_prompt import build_system_prompt
 from wonkyo_bot.handlers.pr_review_render import inline_to_api, render_user_message
 from wonkyo_bot.handlers.pr_review_schemas import InlineComment, ReviewOutput
@@ -136,6 +139,10 @@ class PrReviewHandler:
     github_username: str
     db: Any  # aiosqlite.Connection — Any to avoid circular type stub on tests.
     pause_guard: PauseGuard = _no_pause
+    # Set when `[handlers.pr_review].approval_via_slack` is on. When present, an
+    # approval-worthy review is posted as a COMMENT and the operator is pinged in
+    # Slack instead of the bot submitting a GitHub APPROVE.
+    approval_notifier: ApprovalNotifier | None = None
 
     async def handle(self, event: Event, ctx: HandlerContext) -> HandlerResult:
         # PAUSE check first so even the size-budget short-circuit honors it.
@@ -413,7 +420,7 @@ class PrReviewHandler:
 
         # Italicized notice prepended above the Verdict line so it reads as
         # bot infrastructure metadata rather than review content. The
-        # sign-off invariant ("last non-empty line is `— wonkyo-bot 🐥`")
+        # sign-off invariant ("last non-empty line is `— wonkyo-bot 🏂`")
         # is preserved because we only touch the head of the body.
         is_force_supersede = sized.force and already_posted and prior is not None
         if is_force_supersede and prior is not None and prior.submitted_at is not None:
@@ -431,7 +438,13 @@ class PrReviewHandler:
         # self-approval (HTTP 422) — so an APPROVE verdict is downgraded to a
         # COMMENT review carrying the same (empty-comments) summary body.
         is_self = sized.author_login == self.github_username
-        gh_event = "APPROVE" if (review.verdict == "APPROVE" and not is_self) else "COMMENT"
+        approve_worthy = review.verdict == "APPROVE" and not is_self
+        # When the operator routes approvals through Slack, an approve-worthy
+        # review never becomes a GitHub APPROVE — it posts as a COMMENT and the
+        # operator is pinged in Slack to approve by hand (see
+        # `_notify_approval_ready`).
+        route_to_slack = approve_worthy and self.config.approval_via_slack
+        gh_event = "APPROVE" if (approve_worthy and not route_to_slack) else "COMMENT"
         # House style: a real APPROVE earns a celebratory LGTM GIF in the
         # Summary (operator preference). Only on the posted APPROVE event —
         # COMMENT/REQUEST_CHANGES (incl. self-PRs downgraded to COMMENT) stay
@@ -479,7 +492,43 @@ class PrReviewHandler:
             inline_count=len(kept),
             superseded=is_force_supersede,
         )
+        if route_to_slack:
+            await self._notify_approval_ready(sized)
         return Ack()
+
+    async def _notify_approval_ready(self, sized: _SizedState) -> None:
+        """Best-effort Slack ping that a PR is ready for the operator's manual approval.
+
+        Errors are logged, never raised — even `AuthError` (which normally halts
+        the daemon): the COMMENT review is already posted, and on a retry the
+        already-reviewed audit short-circuit would skip the re-send anyway, so a
+        failed notification must neither fail nor retry the handler. A Slack-side
+        auth problem is an operator notification gap, not a reason to stop
+        reviewing.
+        """
+        if self.approval_notifier is None:
+            _log.error(
+                "pr_review.approval_notifier_missing",
+                repo=sized.repo,
+                pr_number=sized.pr_number,
+            )
+            return
+        try:
+            await self.approval_notifier.notify_ready_for_approval(
+                repo=sized.repo, pr_number=sized.pr_number, head_sha=sized.head_sha
+            )
+            _log.info(
+                "pr_review.approval_dm_sent",
+                repo=sized.repo,
+                pr_number=sized.pr_number,
+            )
+        except (TransientError, PermanentError, AuthError) as exc:
+            _log.error(
+                "pr_review.approval_dm_failed",
+                repo=sized.repo,
+                pr_number=sized.pr_number,
+                error=str(exc),
+            )
 
     async def _write_audit(self, **kwargs: Any) -> None:
         await insert_audit(self.db, **kwargs)
@@ -757,7 +806,7 @@ def _filter_anchors(
     return (kept, folded)
 
 
-_SIGNOFF_PREFIX = "— wonkyo-bot 🐥"
+_SIGNOFF_PREFIX = "— wonkyo-bot 🏂"
 
 
 def _insert_above_signoff(summary: str, block: str) -> str:

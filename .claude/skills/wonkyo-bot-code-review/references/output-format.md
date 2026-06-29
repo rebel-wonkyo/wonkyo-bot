@@ -16,7 +16,7 @@
 - **PR-bound 출력 (default)**: 본문 산문은 한국어, 라벨·룰 ID·`file:line`·코드 식별자·verdict 라벨은 ASCII 영어 토큰. 라벨 자체에는 이모지 금지(`CRITICAL` / `MAJOR` / `MINOR`, `PASS` / `CONCERNS` / `FAIL`) — PR 호스트별 렌더링 차이를 피한다.
 - **채팅 토론**: 라벨 앞에 이모지 토큰 허용. `🚨 CRITICAL` / `⚠️ MAJOR` / `💡 MINOR`, `✅ PASS` / `⚠️ CONCERNS` / `❌ FAIL`. 한 출력 안에서는 한 가지 표기만.
 - **사용자가 영어 본문을 명시 요청한 경우에만** PR-bound 본문도 영어. 그 외엔 한국어 default.
-- 예외: PR-bound caller의 sign-off 줄(`— wonkyo-bot 🐥`)은 ASCII-only 규칙에서 의도적으로 제외 — 봇 식별 마커. [delivery.md §Sign-off](delivery.md#sign-off) 참조.
+- 예외: PR-bound caller의 sign-off 줄(`— wonkyo-bot 🏂`)은 ASCII-only 규칙에서 의도적으로 제외 — 봇 식별 마커. [delivery.md §Sign-off](delivery.md#sign-off) 참조.
 
 ## Verdict
 
@@ -78,12 +78,12 @@ finding 나열 금지 — walkthrough 성격의 단락.>
 - `scripts/migrate.py` migration이 idempotent — 재실행 가능.
 - `_log.error` 가 structured field 포함 — Loki query 친화.
 
-— wonkyo-bot 🐥
+— wonkyo-bot 🏂
 ```
 
 **N > 6 변형**: 위 표를 통째로 다음으로 감싼다 — `<details open><summary><b>Findings: N CRITICAL / M MAJOR / K MINOR</b></summary>` ... `</details>`. default-expanded 이므로 사용자가 토글로 접을 수 있다.
 
-**Role-primed 변형**: Verdict 위에 `**Reviewer**: as Senior <Role>` 한 줄 추가, sign-off도 `— wonkyo-bot 🐥 (as Senior <Role>)`.
+**Role-primed 변형**: Verdict 위에 `**Reviewer**: as Senior <Role>` 한 줄 추가, sign-off도 `— wonkyo-bot 🏂 (as Senior <Role>)`.
 
 Findings 0개면 표 자체 생략. 두 경우로 나뉜다:
 - **`Verdict: APPROVE`** (deserving approval): Verdict + 개요 + (옵션) Positive + sign-off. 봇이 실제 GitHub APPROVE 이벤트를 emit하므로, 정말 finding이 0개인 케이스만. 추측성 "approve 가능해 보임" 으로 가지 말 것.
@@ -96,10 +96,10 @@ PR-bound 본문에서는 verdict 라벨 앞에 이모지를 붙이지 않는다(
 PR-bound 출력은 본문 **마지막 줄**에 빈 줄 하나 띄우고:
 
 ```
-— wonkyo-bot 🐥
+— wonkyo-bot 🏂
 ```
 
-Role-primed: `— wonkyo-bot 🐥 (as Senior SRE)` 처럼 괄호 첨가. 누락 시 봇 식별 불가 — [delivery.md §Sign-off](delivery.md#sign-off) 가 SoT.
+Role-primed: `— wonkyo-bot 🏂 (as Senior SRE)` 처럼 괄호 첨가. 누락 시 봇 식별 불가 — [delivery.md §Sign-off](delivery.md#sign-off) 가 SoT.
 
 ## Inline comment 형식
 
@@ -193,8 +193,8 @@ Verdict 옵션:
 
 `"[role] 입장에서 리뷰해줘"` 패턴.
 
-- **Default = Senior DevOps Engineer** — 사용자가 role을 지정하지 않으면 이 페르소나가 default. `**Reviewer**:` 라인을 *생략*한다 (이미 known). Sign-off도 괄호 첨가 없이 `— wonkyo-bot 🐥`.
-- **Role을 지정한 경우 (default와 다름)** — Verdict 라인 **바로 위**에 `**Reviewer**: as Senior <Role>` 한 줄을 추가한다. 그 row의 차원을 Findings 표 정렬에서 위로 끌어올림. Sign-off도 `— wonkyo-bot 🐥 (as Senior <Role>)` 로 변경.
+- **Default = Senior DevOps Engineer** — 사용자가 role을 지정하지 않으면 이 페르소나가 default. `**Reviewer**:` 라인을 *생략*한다 (이미 known). Sign-off도 괄호 첨가 없이 `— wonkyo-bot 🏂`.
+- **Role을 지정한 경우 (default와 다름)** — Verdict 라인 **바로 위**에 `**Reviewer**: as Senior <Role>` 한 줄을 추가한다. 그 row의 차원을 Findings 표 정렬에서 위로 끌어올림. Sign-off도 `— wonkyo-bot 🏂 (as Senior <Role>)` 로 변경.
 - **Default를 다시 명시한 경우** ("DevOps 입장에서") — Reviewer 라인을 추가하지 않는다 (no-op). 사용자가 다른 페르소나에서 돌아왔음을 알리는 신호로만 처리.
 
 | Role | 가장 먼저 보는 차원 |

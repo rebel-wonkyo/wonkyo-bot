@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import aiosqlite
 import structlog
@@ -36,6 +36,7 @@ from wonkyo_bot.app.supervisor import TriggerSupervisor
 from wonkyo_bot.core.errors import AuthError, ConfigError, QuotaError
 from wonkyo_bot.core.time import Clock, SystemClock
 from wonkyo_bot.handlers.pr_review import PauseGuard
+from wonkyo_bot.handlers.pr_review_notify import SlackApprovalNotifier
 from wonkyo_bot.infra import storage
 from wonkyo_bot.infra.claude import ClaudeSession, make_real_factory
 from wonkyo_bot.infra.gh_cli import GhCli
@@ -120,6 +121,13 @@ async def build(
     pr_deps: PrReviewDeps | None = None
     clock = overrides.clock or SystemClock()
 
+    # One Slack client, shared by pr_review approval DM (feature 001), the
+    # ci_triage handler (posts), and the slack_ci_alert trigger (reads); one
+    # auth.test probe. Built when ANY of those needs it.
+    slack_client = await _build_slack_client(
+        config=config, overrides=overrides, secrets_provider=secrets_provider
+    )
+
     if pr_review_enabled:
         gh = overrides.gh or GhCli(timeout_seconds=config.github.gh_call_timeout_seconds)
         persona_loader = overrides.persona_loader or PersonaLoader(
@@ -137,6 +145,7 @@ async def build(
             db=db,
             github_username=github_username,
             pause_guard=pause_guard,
+            approval_notifier=_build_approval_notifier(config, slack_client),
         )
 
     gh_trigger_deps = _build_gh_review_requested_deps(
@@ -158,10 +167,7 @@ async def build(
     )
 
     # Feature 003: CI Monitor / OnCall triage handler + slack_ci_alert trigger.
-    # One Slack client, shared (handler posts, trigger reads); one auth.test probe.
-    slack_client = await _build_slack_client(
-        config=config, overrides=overrides, secrets_provider=secrets_provider
-    )
+    # Reuses the shared `slack_client` built above (handler posts, trigger reads).
     ci_triage_deps = await _build_ci_triage_deps(
         config=config,
         db=db,
@@ -229,7 +235,11 @@ async def _build_slack_client(
     slack_ci_alert trigger is enabled (the handler posts, the trigger reads —
     same bot token, one `auth.test` probe). Returns None when neither is enabled.
     """
-    if not (_ci_triage_enabled(config) or _slack_ci_alert_enabled(config)):
+    if not (
+        _ci_triage_enabled(config)
+        or _slack_ci_alert_enabled(config)
+        or _pr_review_slack_approval_enabled(config)
+    ):
         return None
     if overrides.slack is not None:
         return overrides.slack
@@ -245,14 +255,16 @@ async def _build_slack_client(
         # Distinguish "never configured" from "rejected" (doctor clarity).
         raise ConfigError(
             "slack_bot_token not configured; set it or disable"
-            " [handlers.ci_triage] / [triggers.slack_ci_alert]"
+            " [handlers.ci_triage] / [triggers.slack_ci_alert] /"
+            " [handlers.pr_review].approval_via_slack"
         ) from exc
     register_literal_secret(token)  # defense-in-depth redaction
     # Post allowlist = watched channels + dry_run (empties dropped — the trigger
     # only reads, so an empty dry_run when only the trigger is on is fine).
     channels = tuple(config.slack_ci_alert_trigger_entry().channels)
     dry_run = config.ci_triage_handler_entry().dry_run_channel
-    allowed = frozenset(c for c in (*channels, dry_run) if c)
+    approval_channel = config.pr_review_handler_entry().slack_approval_channel
+    allowed = frozenset(c for c in (*channels, dry_run, approval_channel) if c)
     client = SlackClient(
         token=token,
         allowed_post_channels=allowed,
@@ -261,6 +273,37 @@ async def _build_slack_client(
     )
     await client.auth_test()  # boot probe — AuthError (rejected) → exit 78
     return client
+
+
+def _pr_review_slack_approval_enabled(config: Config) -> bool:
+    """True when pr_review is on AND routes approvals through Slack."""
+    if not _pr_review_enabled(config):
+        return False
+    return config.pr_review_handler_entry().approval_via_slack
+
+
+def _build_approval_notifier(
+    config: Config, slack_client: object | None
+) -> SlackApprovalNotifier | None:
+    """Build the Slack approval notifier when pr_review opts into it.
+
+    `slack_client` is the shared client `_build_slack_client` already built (it
+    builds whenever `_pr_review_slack_approval_enabled`), so it is non-None here
+    when the toggle is on.
+    """
+    entry = config.pr_review_handler_entry()
+    if not entry.approval_via_slack:
+        return None
+    channel = entry.slack_approval_channel
+    if not channel:
+        raise ConfigError(
+            "[handlers.pr_review].approval_via_slack=true requires slack_approval_channel"
+        )
+    if slack_client is None:
+        raise RuntimeError(
+            "container.build: approval_via_slack enabled but no Slack client was built"
+        )
+    return SlackApprovalNotifier(slack=cast("SlackClient", slack_client), channel_id=channel)
 
 
 async def _build_ci_triage_deps(

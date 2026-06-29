@@ -196,6 +196,17 @@ allowed_repos = []
 # Pair with a non-empty `allowed_repos` — with the empty allowlist above this
 # scoops up every open PR you have across all of GitHub.
 review_self = false
+# Route approvals through Slack instead of letting the bot APPROVE on GitHub.
+# When true, an approval-worthy review (verdict=APPROVE) posts as a COMMENT and
+# the bot posts to `slack_approval_channel` with the PR link to approve by hand —
+# the bot never submits a GitHub APPROVE. Requires `slack_approval_channel` below
+# and a `slack_bot_token` secret. The post is best-effort: a Slack failure is
+# logged, the COMMENT review still posts.
+approval_via_slack = false
+# Slack channel the bot posts approval-ready notices to. The bot must be a member
+# (private channel) or it must be public. Channel ID looks like C0XXXXXXX
+# (channel → View channel details → bottom → Copy: Channel ID).
+# slack_approval_channel = "C0XXXXXXX"
 
 [handlers.pr_review.size_budget]
 max_lines = 1000      # additions + deletions across all changed files

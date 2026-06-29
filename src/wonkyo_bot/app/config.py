@@ -216,6 +216,16 @@ class PrReviewHandlerEntry(HandlerEntry):
     # with an empty allowlist this scoops up every open PR you have across all
     # of GitHub. Default false preserves the `skipped_self_authored` behavior.
     review_self: bool = False
+    # When true, an approval-worthy review (verdict=APPROVE) is NOT submitted as a
+    # GitHub APPROVE. Instead the review posts as a COMMENT and the bot posts to
+    # `slack_approval_channel` with the PR link for the operator to approve by
+    # hand. Requires `slack_approval_channel` and a `slack_bot_token` secret.
+    # Default false keeps the bot auto-APPROVEing on GitHub.
+    approval_via_slack: bool = False
+    # Slack channel ID the bot posts approval-ready notices to (e.g. "C0XXXXXXX").
+    # The bot must be a member (private channel) or it must be public
+    # (`chat:write.public`). Required when `approval_via_slack` is true.
+    slack_approval_channel: str | None = None
 
 
 class JiraTriageHandlerEntry(HandlerEntry):

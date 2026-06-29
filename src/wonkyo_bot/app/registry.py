@@ -29,6 +29,7 @@ from wonkyo_bot.handlers import echo as echo_handler
 from wonkyo_bot.handlers import jira_triage as jira_triage_handler
 from wonkyo_bot.handlers import pr_review as pr_review_handler
 from wonkyo_bot.handlers.pr_review import PauseGuard
+from wonkyo_bot.handlers.pr_review_notify import ApprovalNotifier
 from wonkyo_bot.infra.jira_client import FieldDiscovery, JiraIdentity
 from wonkyo_bot.infra.persona_loader import PersonaLoader
 from wonkyo_bot.triggers import gh_review_requested as gh_review_requested_trigger
@@ -96,6 +97,7 @@ class PrReviewDeps:
     db: Any
     github_username: str
     pause_guard: PauseGuard | None = None
+    approval_notifier: ApprovalNotifier | None = None
 
 
 @dataclass(slots=True)
@@ -206,6 +208,8 @@ def instantiate_handler(
         }
         if pr_review_deps.pause_guard is not None:
             kwargs["pause_guard"] = pr_review_deps.pause_guard
+        if pr_review_deps.approval_notifier is not None:
+            kwargs["approval_notifier"] = pr_review_deps.approval_notifier
         instance = pr_review_handler.PrReviewHandler(**kwargs)
         return HandlerRecord(name=name, manifest=manifest, instance=instance)
     if name == "jira_triage":
